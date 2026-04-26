@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ dados.nome }}</title>
+    <style>
+        /* Estética Retro Terminal */
+        body {
+            background-color: #0a0a0a;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 50px;
+            line-height: 1.5;
+        }
+
+        h2 {
+            border-bottom: 2px solid #00ff00;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .sombra-texto { 
+            margin-bottom: 20px; 
+            font-size: 18px; 
+        }
+
+        /* Alerta visual quando o sistema é hackeado */
+        .verdade-container { 
+            color: #ff3333; 
+            font-size: 20px; 
+            border: 2px solid #ff3333; 
+            padding: 20px; 
+            margin-top: 20px;
+            background-color: rgba(255, 0, 0, 0.1);
+        }
+
+        input[type="text"] {
+            background-color: black;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            width: 350px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #00ff00;
+            color: black;
+            border: none;
+            padding: 12px 25px;
+            font-family: 'Courier New', Courier, monospace;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover { 
+            background-color: white; 
+        }
+
+        .erro-msg { 
+            color: #ffff00; 
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .media-box {
+            margin: 25px 0;
+        }
+
+        a {
+            color: #00ff00;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h2>=== {{ dados.nome | upper }} ===</h2>
+    
+    <div class="sombra-texto">
+        <p>{{ dados.sombra }}</p>
+    </div>
+
+    <div class="media-box">
+        {% if imagem %}
+            {% if imagem.endswith('.pdf') %}
+                <embed src="{{ url_for('static', filename=imagem) }}" width="100%" height="600px" type="application/pdf" style="border: 2px solid #ff3333;">
+            {% else %}
+                <img src="{{ url_for('static', filename=imagem) }}" alt="Monitor do Sistema" style="max-width: 800px; width: 100%; border: 3px solid {% if hackeado %}#ff3333{% else %}#00ff00{% endif %};">
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {% if audio_para_tocar %}
+        <audio autoplay loop id="bgAudio">
+            <source src="{{ url_for('static', filename=audio_para_tocar) }}">
+            O seu navegador não suporta áudio.
+        </audio>
+        <p style="font-size: 12px; color: #555;">* Se não ouvir nada, clique em qualquer lugar da página para ativar o áudio no Edge.</p>
+    {% endif %}
+
+    {% if not hackeado %}
+        <div class="terminal-input">
+            <p><strong>{{ dados.enigma }}</strong></p>
+            <form method="POST">
+                <label>> </label>
+                <input type="text" name="senha" placeholder="DIGITE A CHAVE DE ACESSO" autocomplete="off" autofocus required>
+                <button type="submit">EXECUTAR OVERRIDE</button>
+            </form>
+            
+            {% if erro %}
+                <p class="erro-msg">>> [AVISO]: {{ erro }}</p>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="verdade-container">
+            <p><strong>[ACESSO CONCEDIDO - PROTOCOLO DE SEGURANÇA QUEBRADO]</strong></p>
+            <p>{{ dados.verdade }}</p>
+            <br>
+            <p><em>A vossa realidade é uma mentira programada. Saiam da caverna imediatamente.</em></p>
+        </div>
+    {% endif %}
+    
+    <br><br>
+    <a href="/">< Voltar ao Menu Principal</a>
+
+    <script>
+        // Truque para garantir que o áudio toca no Edge/Chrome após o primeiro clique
+        document.body.addEventListener('click', function() {
+            var audio = document.getElementById('bgAudio');
+            if (audio) {
+                audio.play();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
